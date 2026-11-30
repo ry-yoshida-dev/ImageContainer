@@ -3,7 +3,11 @@ from __future__ import annotations
 import os
 from typing import cast, override
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageOps
+
+# pillow_heif annotates register_heif_opener(**kwargs) without a type for kwargs.
+from pillow_heif import register_heif_opener  # pyright: ignore[reportUnknownVariableType]
 
 from ...ch_order import ChannelOrder
 from ...container import ImageContainer
@@ -11,6 +15,30 @@ from ...format import ImageFormat
 from .mixin.geometry import PILGeometryMixin
 from .mixin.stats import PILStatsMixin
 from .protocol import SupportsPILGeometry
+
+register_heif_opener()
+
+# Modes Pillow opens 16-bit grayscale files as; `convert` would clip them at 255.
+_WIDE_INT_MODES = {"I", "I;16", "I;16B", "I;16L", "I;16N"}
+
+
+def _to_rgb(image: Image.Image) -> Image.Image:
+    """
+    Convert an image to 8-bit RGB, scaling wide integer grayscale down as OpenCV does.
+
+    Parameters
+    ----------
+    image: Image.Image
+        The decoded image, in any mode.
+
+    Returns
+    -------
+    Image.Image: The image in RGB mode.
+    """
+    if image.mode in _WIDE_INT_MODES:
+        wide = np.clip(np.asarray(image, dtype=np.int64), 0, 0xFFFF)
+        image = Image.fromarray((wide >> 8).astype(np.uint8))
+    return image.convert(ChannelOrder.RGB.pil_mode)
 
 
 class PILImageContainer(
@@ -89,19 +117,40 @@ class PILImageContainer(
     def from_path(
         cls,
         image_path: str,
+        *,
+        apply_exif_orientation: bool = True,
     ) -> PILImageContainer:
         """
         Create a PIL image container from an image path.
+
+        The one place files are decoded: every format Pillow opens, HEIF/HEIC included
+        through ``pillow-heif``, loaded into memory as RGB. The other containers read
+        files through it and convert. 16-bit grayscale is scaled to 8 bits, as
+        ``cv2.imread`` does.
 
         Parameters
         ----------
         image_path: str
             The path to the image.
+        apply_exif_orientation: bool
+            Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
+            viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
+            always upright, since libheif applies their transforms on decode.
 
         Returns
         -------
         PILImageContainer: The PIL image container.
+
+        Raises
+        ------
+        FileNotFoundError
+            If no file exists at ``image_path``.
+        PIL.UnidentifiedImageError
+            If the file is not an image Pillow can decode.
         """
-        image = Image.open(image_path)
-        channel_order = ChannelOrder.RGB
-        return cls(value=image, channel_order=channel_order)
+        with Image.open(image_path) as image:
+            oriented = (
+                ImageOps.exif_transpose(image) if apply_exif_orientation else image
+            )
+            rgb = _to_rgb(oriented)
+        return cls(value=rgb, channel_order=ChannelOrder.RGB)

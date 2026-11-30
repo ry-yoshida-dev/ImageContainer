@@ -163,18 +163,31 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
 
     @classmethod
     @abstractmethod
-    def from_path(cls, image_path: str) -> Self:
+    def from_path(cls, image_path: str, *, apply_exif_orientation: bool = True) -> Self:
         """
         Create an image container from an image path.
+
+        Files are decoded by `PILImageContainer.from_path`, the same way for every container.
 
         Parameters
         ----------
         image_path: str
             The path to the image.
+        apply_exif_orientation: bool
+            Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
+            viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
+            always upright, since libheif applies their transforms on decode.
 
         Returns
         -------
         Self: The image container.
+
+        Raises
+        ------
+        FileNotFoundError
+            If no file exists at ``image_path``.
+        PIL.UnidentifiedImageError
+            If the file is not an image Pillow can decode.
         """
 
     @classmethod

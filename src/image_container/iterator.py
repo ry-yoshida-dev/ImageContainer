@@ -3,21 +3,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import cast
 
-import cv2
-import numpy as np
-from PIL import Image
-
-# pillow_heif annotates register_heif_opener(**kwargs) without a type for kwargs.
-from pillow_heif import register_heif_opener  # pyright: ignore[reportUnknownVariableType]
-
-from .ch_order import ChannelOrder
 from .containers.array import ArrayImageContainer
 from .containers.pil import PILImageContainer
 from .extention import Extention
 from .format import ImageFormat
-from .types import UInt8Image
 
 SupportedContainer = ArrayImageContainer | PILImageContainer
 
@@ -108,6 +98,8 @@ class ImageIterator:
         """
         Create container from image path according to target format.
 
+        Files are read upright by their Exif orientation, HEIC included (`from_path`).
+
         Parameters
         ----------
         image_path : str
@@ -118,49 +110,10 @@ class ImageIterator:
         ImageContainer
             Loaded image container.
         """
-        path = Path(image_path)
-        is_heic = path.suffix.lower() == f".{Extention.HEIC.value}"
-        if is_heic:
-            return self._create_heic_container(image_path=image_path)
-
         match self.image_format:
             case ImageFormat.ARRAY:
                 return ArrayImageContainer.from_path(image_path=image_path)
             case ImageFormat.PIL:
                 return PILImageContainer.from_path(image_path=image_path)
-            case ImageFormat.TORCH_TENSOR:
-                raise NotImplementedError("TORCH_TENSOR format is not implemented yet.")
-
-    def _create_heic_container(self, image_path: str) -> SupportedContainer:
-        """
-        Create a container from a HEIC image path via pillow-heif.
-
-        Parameters
-        ----------
-        image_path : str
-            Input HEIC file path.
-
-        Returns
-        -------
-        SupportedContainer
-            Loaded image container.
-        """
-        register_heif_opener()
-        with Image.open(image_path) as image:
-            rgb_image = image.convert("RGB")
-
-        match self.image_format:
-            case ImageFormat.PIL:
-                return PILImageContainer(
-                    value=rgb_image,
-                    channel_order=ChannelOrder.RGB,
-                )
-            case ImageFormat.ARRAY:
-                rgb_array = np.array(rgb_image)
-                bgr_array = cast(UInt8Image, cv2.cvtColor(rgb_array, cv2.COLOR_RGB2BGR))
-                return ArrayImageContainer(
-                    value=bgr_array,
-                    channel_order=ChannelOrder.BGR,
-                )
             case ImageFormat.TORCH_TENSOR:
                 raise NotImplementedError("TORCH_TENSOR format is not implemented yet.")

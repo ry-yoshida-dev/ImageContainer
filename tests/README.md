@@ -19,4 +19,5 @@ Pytest suite for `image_container`.
 | [test_format.py](./test_format.py) | `ImageFormat`. |
 | [test_extention.py](./test_extention.py) | File-extension enums. |
 | [test_iterator.py](./test_iterator.py) | `ImageIterator`. |
+| [test_from_path.py](./test_from_path.py) | How `from_path` of every container reads files: Exif orientation and HEIF. |
 | [test_padding.py](./test_padding.py) | Padding utilities. |

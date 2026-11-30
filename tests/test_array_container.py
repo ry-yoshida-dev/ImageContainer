@@ -213,7 +213,7 @@ class TestArrayImageContainerIO:
         assert save_path.is_file()
 
     def test_from_path_missing_raises(self) -> None:
-        with pytest.raises(FileNotFoundError, match="Image not found"):
+        with pytest.raises(FileNotFoundError, match="No such file"):
             _ = ArrayImageContainer.from_path("/nonexistent/image.png")
 
     def test_str_representation(self, bgr_array: np.ndarray) -> None:

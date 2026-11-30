@@ -12,6 +12,7 @@ from ...ch_order import ChannelOrder
 from ...container import ImageContainer
 from ...format import ImageFormat
 from ...types import UInt8Image
+from ..pil import PILImageContainer
 from .mixin import (
     ArrayFilterMixin,
     ArrayGeometryMixin,
@@ -66,6 +67,10 @@ class ArrayImageContainer(
         channel_order: ChannelOrder
             The channel order of the image.
 
+        Returns
+        -------
+        ArrayImageContainer: The cropped image container.
+
         Raises
         ------
         ValueError:
@@ -116,10 +121,6 @@ class ArrayImageContainer(
         crop_slice: tuple[slice, slice]
             The slice to crop the image(y_slice, x_slice).
             example: (slice(100, 200), slice(300, 400))
-
-        Returns
-        -------
-        ArrayImageContainer: The cropped image container.
         """
         return ArrayImageContainer(
             value=self.value[crop_slice], channel_order=self.channel_order
@@ -134,21 +135,37 @@ class ArrayImageContainer(
     def from_path(
         cls,
         image_path: str,
+        *,
+        apply_exif_orientation: bool = True,
     ) -> ArrayImageContainer:
         """
         Create an array image container from an image path.
+
+        Decoded by `PILImageContainer.from_path` and converted to BGR.
 
         Parameters
         ----------
         image_path: str
             The path to the image.
+        apply_exif_orientation: bool
+            Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
+            viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
+            always upright, since libheif applies their transforms on decode.
+
+        Raises
+        ------
+        FileNotFoundError
+            If no file exists at ``image_path``.
+        PIL.UnidentifiedImageError
+            If the file is not an image Pillow can decode.
 
         Returns
         -------
         ArrayImageContainer: The array image container.
         """
-        image = cv2.imread(image_path)
-        if image is None:
-            raise FileNotFoundError(f"Image not found at {image_path}")
-        channel_order = ChannelOrder.BGR
-        return cls(value=np.asarray(image, dtype=np.uint8), channel_order=channel_order)
+        decoded = PILImageContainer.from_path(
+            image_path, apply_exif_orientation=apply_exif_orientation
+        )
+        return cls(
+            value=decoded.to_array(ChannelOrder.BGR), channel_order=ChannelOrder.BGR
+        )

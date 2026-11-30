@@ -13,6 +13,7 @@ from ...ch_order import ChannelOrder
 from ...container import ImageContainer
 from ...format import ImageFormat
 from ...types import UInt8Image
+from ..pil import PILImageContainer
 
 _FLIPPABLE_ORDERS = {ChannelOrder.RGB, ChannelOrder.BGR}
 
@@ -38,6 +39,10 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
     def _validate_image(self) -> None:
         """
         Validate the image.
+
+        Returns
+        -------
+        tuple[int, int, int]: The shape (height, width, channels) of the image.
 
         Raises
         ------
@@ -68,10 +73,6 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
     def shape(self) -> tuple[int, int, int]:
         """
         Get the shape of the image.
-
-        Returns
-        -------
-        tuple[int, int, int]: The shape (height, width, channels) of the image.
         """
         channels, height, width = self.value.shape
         return (height, width, channels)
@@ -266,6 +267,8 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
     def from_path(
         cls,
         image_path: str,
+        *,
+        apply_exif_orientation: bool = True,
     ) -> TensorImageContainer:
         """
         Create a tensor image container from an image path.
@@ -278,13 +281,26 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
         ----------
         image_path: str
             The path to the image.
+        apply_exif_orientation: bool
+            Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
+            viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
+            always upright, since libheif applies their transforms on decode.
+
+        Raises
+        ------
+        FileNotFoundError
+            If no file exists at ``image_path``.
+        PIL.UnidentifiedImageError
+            If the file is not an image Pillow can decode.
 
         Returns
         -------
         TensorImageContainer: The tensor image container, on the CPU.
         """
-        image = Image.open(image_path).convert("RGB")
-        chw = np.asarray(image).transpose(2, 0, 1)
+        decoded = PILImageContainer.from_path(
+            image_path, apply_exif_orientation=apply_exif_orientation
+        )
+        chw = decoded.to_array(ChannelOrder.RGB).transpose(2, 0, 1)
         return cls(
             value=torch.as_tensor(np.ascontiguousarray(chw)),
             channel_order=ChannelOrder.RGB,

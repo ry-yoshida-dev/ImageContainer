@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from image_container.ch_order import ChannelOrder
 from image_container.containers.array import ArrayImageContainer
 from image_container.containers.pil import PILImageContainer
 from image_container.format import ImageFormat
@@ -37,13 +38,15 @@ class TestImageIterator:
         assert len(containers) == 2
         assert all(isinstance(c, PILImageContainer) for c in containers)
 
-    def test_iter_gray_pil_from_path_raises(self, temp_image_dir: Path) -> None:
+    def test_iter_gray_pil_reads_rgb(self, temp_image_dir: Path) -> None:
         iterator = ImageIterator(
             image_format=ImageFormat.PIL,
             paths=[str(temp_image_dir / "gray.png")],
         )
-        with pytest.raises(ValueError, match="expects image.mode='RGB'"):
-            _ = next(iter(iterator))
+        container = next(iter(iterator))
+        assert isinstance(container, PILImageContainer)
+        assert container.value.mode == "RGB"
+        assert container.channel_order == ChannelOrder.RGB
 
     def test_from_dir_missing_raises(self) -> None:
         with pytest.raises(ValueError, match="Directory does not exist"):
