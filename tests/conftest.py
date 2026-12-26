@@ -73,3 +73,26 @@ def temp_image_dir(
     _ = (image_dir / "not_an_image.txt").write_text("skip me")
 
     return image_dir
+
+
+@pytest.fixture(
+    params=[
+        "cpu",
+        pytest.param(
+            "mps",
+            marks=pytest.mark.skipif(
+                not torch.backends.mps.is_available(), reason="needs MPS"
+            ),
+        ),
+        pytest.param(
+            "cuda",
+            marks=pytest.mark.skipif(
+                not torch.cuda.is_available(), reason="needs CUDA"
+            ),
+        ),
+    ]
+)
+def device(request: pytest.FixtureRequest) -> torch.device:
+    """Every device present."""
+    name: object = request.param  # pyright: ignore[reportAny]
+    return torch.device(str(name))

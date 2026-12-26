@@ -8,7 +8,7 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | Defines NumPy array type aliases: `UInt8Image` for uint8 pixel buffers, `ImageArray` for general processing arrays, and `BinaryArray` for masks. |
+| [types.py](./types.py) | Defines NumPy array type aliases: `UInt8Image` for uint8 pixel buffers, `ImageArray` for general processing arrays, `ImageSizes` for (width, height) rows, and `BinaryArray` for masks. |
 | [ch_order.py](./ch_order.py) | Defines channel-order enums such as RGB and BGR. |
 | [format.py](./format.py) | Defines the image-format enum used across the package. |
 | [extention.py](./extention.py) | Defines supported file-extension enums and their suffixes for path collection. |
@@ -17,6 +17,7 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 | [skipped_image_file.py](./skipped_image_file.py) | `SkippedImageFile`: a file `ImageIterator` skipped, and why. |
 | [container.py](./container.py) | Defines the base container and the factory-style registration entry point. |
 | [containers/](./containers/README.md) | Contains concrete container implementations for each image format. |
+| [image_batch.py](./image_batch.py) | `ImageBatch`: images of any sizes padded into one uint8 tensor on one device, with their true sizes on the host and the device. |
 | [binary_image/](./binary_image/README.md) | Provides binary-image helpers and the dedicated binary-image container. |
 | [dct_image/](./dct_image/README.md) | Provides NonBlockedDctImage, BlockedDctImage, and ZigzagDctCoefficients containers, IDCT restoration, and frequency-domain Laplacian. |
 | [utils/](./utils/README.md) | Shared helpers such as spatial padding for even-sized processing. |

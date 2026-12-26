@@ -17,13 +17,15 @@ from .dct_image import (
 from .extention import Extention
 from .format import ImageFormat
 from .high_bit_depth import HighBitDepth
+from .image_batch import ImageBatch
 from .iterator import ImageIterator
 from .skipped_image_file import SkippedImageFile
-from .types import BinaryArray, ImageArray, UInt8Image
+from .types import BinaryArray, ImageArray, ImageSizes, UInt8Image
 
 __all__ = [
     "BinaryArray",
     "ImageArray",
+    "ImageSizes",
     "UInt8Image",
     "ImageContainer",
     "BinaryImage",
@@ -36,6 +38,7 @@ __all__ = [
     "ChannelOrder",
     "Extention",
     "HighBitDepth",
+    "ImageBatch",
     "ImageFormat",
     "ImageInput",
     "ImageIterator",

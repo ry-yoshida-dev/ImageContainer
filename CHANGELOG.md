@@ -5,6 +5,16 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [0.2.0] - Unreleased
+
+### Added
+
+- `ImageBatch`: images of any sizes in one padded `uint8` tensor of shape (B, 3, Hmax, Wmax) on one device, with
+  their (width, height) sizes as one `int64` array on the host and, through `device_sizes`, on the device. Built by
+  `from_inputs`, `from_tensor` (without copying) and `from_tensors`; uploads to CUDA go through pinned memory without
+  making the host wait.
+- `ImageSizes`, the array type of the sizes.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
