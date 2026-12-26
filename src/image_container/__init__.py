@@ -4,6 +4,7 @@ from .container import ImageContainer
 from .containers import (
     ArrayImageContainer,
     ImageContainerType,
+    ImageInput,
     PILImageContainer,
     TensorImageContainer,
 )
@@ -13,8 +14,11 @@ from .dct_image import (
     NonBlockedDctImage,
     ZigzagDctCoefficients,
 )
+from .extention import Extention
 from .format import ImageFormat
+from .high_bit_depth import HighBitDepth
 from .iterator import ImageIterator
+from .skipped_image_file import SkippedImageFile
 from .types import BinaryArray, ImageArray, UInt8Image
 
 __all__ = [
@@ -30,8 +34,12 @@ __all__ = [
     "NonBlockedDctImage",
     "ZigzagDctCoefficients",
     "ChannelOrder",
+    "Extention",
+    "HighBitDepth",
     "ImageFormat",
+    "ImageInput",
     "ImageIterator",
+    "SkippedImageFile",
     "ArrayImageContainer",
     "ImageContainerType",
     "PILImageContainer",

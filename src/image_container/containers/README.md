@@ -2,7 +2,7 @@
 
 ## Overview
 
-Concrete `ImageContainer` implementations, one per supported image format, together with the `ImageContainerType` union that names every container `ImageContainer.register` can return.
+Concrete `ImageContainer` implementations, one per supported image format, together with the `ImageContainerType` union that names every container `ImageContainer.register` can return and the `ImageInput` union of a PIL image or any container, which `from_input` accepts.
 
 ## Components
 

@@ -13,9 +13,22 @@ class Extention(Enum):
     TIF = "tif"
     BMP = "bmp"
     HEIC = "heic"
+    HEIF = "heif"
     GIF = "gif"
     WEBP = "webp"
     AVIF = "avif"
+
+    @property
+    def suffix(self) -> str:
+        """
+        Return the lowercase file suffix, such as ``".png"``.
+
+        Returns
+        -------
+        str
+            The suffix with its leading dot.
+        """
+        return f".{self.value}"
 
     @property
     def is_lossless(self) -> bool:
@@ -40,6 +53,7 @@ class Extention(Enum):
                 Extention.JPG
                 | Extention.JPEG
                 | Extention.HEIC
+                | Extention.HEIF
                 | Extention.WEBP
                 | Extention.AVIF
             ):
@@ -60,6 +74,7 @@ class Extention(Enum):
                 Extention.PNG
                 | Extention.GIF
                 | Extention.HEIC
+                | Extention.HEIF
                 | Extention.WEBP
                 | Extention.AVIF
             ):

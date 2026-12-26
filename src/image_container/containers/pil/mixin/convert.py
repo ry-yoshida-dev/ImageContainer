@@ -78,24 +78,26 @@ class PILConvertMixin:
 
         Returns
         -------
-        UInt8Image: The array image.
+        UInt8Image: A new writable, C-contiguous array the caller owns.
 
         Raises
         ------
         ValueError:
             If the channel order is not supported.
         """
+        # np.asarray of a PIL image is a read-only view of its bytes; np.array copies into a writable buffer.
         match ch_order:
             case ChannelOrder.RGB:
-                return np.asarray(self.to_rgb_image())
+                return np.array(self.to_rgb_image(), dtype=np.uint8, order="C")
             case ChannelOrder.BGR:
-                return np.asarray(self.to_rgb_image())[..., ::-1]
+                rgb: UInt8Image = np.asarray(self.to_rgb_image(), dtype=np.uint8)
+                return np.array(rgb[..., ::-1], dtype=np.uint8, order="C")
             case ChannelOrder.GRAY:
-                return np.asarray(self.to_gray())
+                return np.array(self.to_gray(), dtype=np.uint8, order="C")
             case ChannelOrder.HSV:
-                return np.asarray(self.to_hsv_image())
+                return np.array(self.to_hsv_image(), dtype=np.uint8, order="C")
             case ChannelOrder.LAB:
-                return np.asarray(self.to_lab_image())
+                return np.array(self.to_lab_image(), dtype=np.uint8, order="C")
 
     def to_binary(self, threshold: int | float) -> BinaryImage:
         """

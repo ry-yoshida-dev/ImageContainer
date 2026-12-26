@@ -70,7 +70,7 @@ class ArrayConvertMixin:
 
         Returns
         -------
-        UInt8Image: The array image.
+        UInt8Image: A new writable, C-contiguous array the caller owns.
 
         Raises
         ------

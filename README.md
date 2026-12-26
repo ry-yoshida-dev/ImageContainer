@@ -2,7 +2,9 @@
 
 ## Overview
 
-`image_container` provides a unified interface for image data held as NumPy arrays, PIL images, or torch tensors, with explicit channel order handling (RGB, BGR, GRAY). It also offers binary-image analysis, DCT coefficient images, and directory-based image iteration.
+`image_container` provides a unified interface for image data held as NumPy arrays, PIL images, or torch tensors, with explicit channel order handling (RGB, BGR, GRAY). It also offers binary-image analysis, DCT coefficient images, and image file listing and streaming.
+
+Any input normalizes to one channel order: `PILImageContainer.from_pil` turns a PIL image of any mode into RGB, compositing transparency over a background and bringing 16-bit and float images down to 8 bits by a `HighBitDepth` policy (`RAISE`, `SHIFT`, `STRETCH`); `from_input` does the same for any `ImageInput` (a PIL image or a container). Every `to_array` returns a new writable, C-contiguous array the caller owns, and array containers never change the flags of the caller's array.
 
 ## Installation
 
@@ -25,4 +27,46 @@ image = ImageContainer.register(
 array_bgr = image.to_array(ch_order=ChannelOrder.BGR)
 cropped = image.crop((slice(50, 200), slice(100, 300)))
 cropped.save("out/cropped.png")
+```
+
+Normalize what callers hand over, such as a model's input:
+
+```python
+from image_container import (
+    ArrayImageContainer,
+    ChannelOrder,
+    HighBitDepth,
+    ImageInput,
+    PILImageContainer,
+)
+
+
+def prepare(image: ImageInput) -> PILImageContainer:
+    # RGBA over white, 16-bit rejected instead of clipped; an RGB PIL image passes through as is.
+    return PILImageContainer.from_input(image, high_bit_depth=HighBitDepth.RAISE)
+
+
+rgb = ArrayImageContainer.from_input(image, channel_order=ChannelOrder.RGB).to_array(
+    ChannelOrder.RGB
+)
+```
+
+List and stream image files from the command line, skipping broken ones:
+
+```python
+import sys
+
+from image_container import ImageFormat, ImageIterator
+
+paths = ImageIterator.find_paths(["photos/", "extra.heic"], is_recursive=False)
+images = ImageIterator(
+    image_format=ImageFormat.PIL,
+    paths=paths,
+    is_unreadable_skipped=True,
+    warnings=sys.stderr,
+)
+for image in images:
+    path = images.pending_paths.popleft()
+    ...
+print(f"skipped {len(images.skipped)} of {len(paths)} files", file=sys.stderr)
 ```

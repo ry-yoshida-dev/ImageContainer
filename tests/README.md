@@ -20,4 +20,7 @@ Pytest suite for `image_container`.
 | [test_extention.py](./test_extention.py) | File-extension enums. |
 | [test_iterator.py](./test_iterator.py) | `ImageIterator`. |
 | [test_from_path.py](./test_from_path.py) | How `from_path` of every container reads files: Exif orientation and HEIF. |
+| [test_from_pil.py](./test_from_pil.py) | `from_pil` and `from_input`: transparency, backgrounds, high-bit-depth policies, conversion from containers. |
+| [test_array_ownership.py](./test_array_ownership.py) | Array containers leave the caller's array writable; `to_array` returns owned, writable, contiguous arrays. |
+| [test_image_files.py](./test_image_files.py) | `ImageIterator.find_paths` and streaming: recursion, extension filters, HEIC, skipping and recording unreadable files. |
 | [test_padding.py](./test_padding.py) | Padding utilities. |

@@ -8,7 +8,7 @@ NumPy-backed `ArrayImageContainer`, composed of mixins for conversion, geometry,
 
 | Component | Description |
 |-----------|-------------|
-| [container.py](./container.py) | `ArrayImageContainer`: validates the uint8 payload and wires the mixins. |
+| [container.py](./container.py) | `ArrayImageContainer`: validates the uint8 payload, holds it as a read-only view, wires the mixins, and converts any input to one channel order (`from_input`). |
 | [mixin/](./mixin/README.md) | Behavior split into focused mixins. |
 | [protocols/](./protocols/README.md) | Layered `Protocol` types for static typing of the mixins. |
 

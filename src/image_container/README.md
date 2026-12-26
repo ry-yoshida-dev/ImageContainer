@@ -11,8 +11,10 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 | [types.py](./types.py) | Defines NumPy array type aliases: `UInt8Image` for uint8 pixel buffers, `ImageArray` for general processing arrays, and `BinaryArray` for masks. |
 | [ch_order.py](./ch_order.py) | Defines channel-order enums such as RGB and BGR. |
 | [format.py](./format.py) | Defines the image-format enum used across the package. |
-| [extention.py](./extention.py) | Defines supported file-extension enums for path collection. |
-| [iterator.py](./iterator.py) | Provides directory-based image iteration and format-specific container creation. |
+| [extention.py](./extention.py) | Defines supported file-extension enums and their suffixes for path collection. |
+| [high_bit_depth.py](./high_bit_depth.py) | `HighBitDepth`: how 16-bit and float images are brought down to 8 bits (raise, shift, stretch). |
+| [iterator.py](./iterator.py) | `ImageIterator`: lists image files from files and directories, and streams them as containers, skipping and recording unreadable files. |
+| [skipped_image_file.py](./skipped_image_file.py) | `SkippedImageFile`: a file `ImageIterator` skipped, and why. |
 | [container.py](./container.py) | Defines the base container and the factory-style registration entry point. |
 | [containers/](./containers/README.md) | Contains concrete container implementations for each image format. |
 | [binary_image/](./binary_image/README.md) | Provides binary-image helpers and the dedicated binary-image container. |
@@ -25,7 +27,8 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 from image_container.format import ImageFormat
 from image_container.iterator import ImageIterator
 
-# Directory iteration (supports HEIC via pillow-heif opener registration)
+# Directory iteration (supports HEIC via pillow-heif opener registration); see ImageIterator.find_paths for files,
+# non-recursive search and extension filters.
 image_iterator = ImageIterator.from_dir(
     dir_path="path/to/images",
     image_format=ImageFormat.ARRAY,

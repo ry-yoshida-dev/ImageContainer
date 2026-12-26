@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
+the API.
+
+## [0.1.0] - Unreleased
+
+### Added
+
+- `PILImageContainer.from_pil(image, *, background=..., high_bit_depth=...)` turns a PIL image of any mode into an
+  RGB container: transparency (alpha channels and transparent palette or color entries) is composited over
+  `background` (white by default), and images wider than 8 bits are handled by `high_bit_depth`.
+- `HighBitDepth`: `RAISE` rejects 16-bit and float images, `SHIFT` keeps the top 8 bits of 16-bit samples as
+  `cv2.imread` does (float samples clipped to [0, 255]), and `STRETCH` maps the image's finite range onto 8 bits.
+- `ImageInput`, the union of a PIL image and any container, and `PILImageContainer.from_input` /
+  `ArrayImageContainer.from_input(image, *, channel_order=...)` to bring any input to one channel order, returning
+  the input itself when it already is in it.
+- `from_path` of every container takes `background` and `high_bit_depth`.
+- `ImageIterator.find_paths(paths, *, is_recursive=..., extensions=...)` expands files and directories into image
+  paths, and `ImageIterator` takes `is_exif_orientation_applied`, `background`, `high_bit_depth`,
+  `is_unreadable_skipped` and `warnings`, records skipped files in `skipped` (`SkippedImageFile`) and queues the
+  paths of yielded images in `pending_paths`.
+- `Extention.HEIF` and `Extention.suffix`; `Extention` is exported from the package.
+
+### Changed
+
+- `from_path` composites transparency over white instead of dropping the alpha channel, so colors under fully
+  transparent pixels no longer show.
+- `ArrayImageContainer` holds a read-only view of the given array instead of making the caller's array read-only.
+- `PILImageContainer.to_array` returns a new writable, C-contiguous array for every channel order (it returned a
+  read-only array, and for BGR a non-contiguous one). Every container's `to_array` now documents this guarantee.

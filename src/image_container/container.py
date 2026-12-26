@@ -13,6 +13,7 @@ from PIL import Image
 from .binary_image import BinaryImage
 from .ch_order import ChannelOrder
 from .format import ImageFormats
+from .high_bit_depth import HighBitDepth
 from .types import UInt8Image
 
 if TYPE_CHECKING:
@@ -143,9 +144,13 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
         """
         Get the image with the array format in the specified channel order.
 
+        Every container returns a new array the caller owns: writable, C-contiguous and
+        never sharing memory with the container, so it can be modified or handed to
+        ``torch.from_numpy`` without a defensive copy.
+
         Returns
         -------
-        UInt8Image: The array image.
+        UInt8Image: The array image, shape (H, W, 3) or (H, W) for gray.
         """
 
     @abstractmethod
@@ -163,11 +168,20 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
 
     @classmethod
     @abstractmethod
-    def from_path(cls, image_path: str, *, apply_exif_orientation: bool = True) -> Self:
+    def from_path(
+        cls,
+        image_path: str,
+        *,
+        apply_exif_orientation: bool = True,
+        background: tuple[int, int, int] = (255, 255, 255),
+        high_bit_depth: HighBitDepth = HighBitDepth.SHIFT,
+    ) -> Self:
         """
         Create an image container from an image path.
 
-        Files are decoded by `PILImageContainer.from_path`, the same way for every container.
+        Files are decoded by `PILImageContainer.from_path`, the same way for every container:
+        transparency is composited over ``background`` and 16-bit and float images are brought
+        down to 8 bits by ``high_bit_depth``.
 
         Parameters
         ----------
@@ -177,6 +191,10 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
             Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
             viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
             always upright, since libheif applies their transforms on decode.
+        background: tuple[int, int, int]
+            RGB color transparent pixels are composited over.
+        high_bit_depth: HighBitDepth
+            How 16-bit and float images are brought down to 8 bits.
 
         Returns
         -------
@@ -188,6 +206,9 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
             If no file exists at ``image_path``.
         PIL.UnidentifiedImageError
             If the file is not an image Pillow can decode.
+        ValueError
+            If ``background`` is not an RGB color, or the image has a high bit depth and
+            ``high_bit_depth`` is ``RAISE``.
         """
 
     @classmethod

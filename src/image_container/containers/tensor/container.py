@@ -12,8 +12,10 @@ from ...binary_image import BinaryImage
 from ...ch_order import ChannelOrder
 from ...container import ImageContainer
 from ...format import ImageFormat
+from ...high_bit_depth import HighBitDepth
 from ...types import UInt8Image
 from ..pil import PILImageContainer
+from ..pil.container import WHITE
 
 _FLIPPABLE_ORDERS = {ChannelOrder.RGB, ChannelOrder.BGR}
 
@@ -269,6 +271,8 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
         image_path: str,
         *,
         apply_exif_orientation: bool = True,
+        background: tuple[int, int, int] = WHITE,
+        high_bit_depth: HighBitDepth = HighBitDepth.SHIFT,
     ) -> TensorImageContainer:
         """
         Create a tensor image container from an image path.
@@ -285,6 +289,10 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
             Whether the pixels are turned upright by the Exif ``Orientation`` tag, as image
             viewers show them; False keeps them as stored in the file. HEIF/HEIC files are
             always upright, since libheif applies their transforms on decode.
+        background: tuple[int, int, int]
+            RGB color transparent pixels are composited over.
+        high_bit_depth: HighBitDepth
+            How 16-bit and float images are brought down to 8 bits.
 
         Raises
         ------
@@ -292,13 +300,19 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
             If no file exists at ``image_path``.
         PIL.UnidentifiedImageError
             If the file is not an image Pillow can decode.
+        ValueError
+            If ``background`` is not an RGB color, or the image has a high bit depth and
+            ``high_bit_depth`` is ``RAISE``.
 
         Returns
         -------
         TensorImageContainer: The tensor image container, on the CPU.
         """
         decoded = PILImageContainer.from_path(
-            image_path, apply_exif_orientation=apply_exif_orientation
+            image_path,
+            apply_exif_orientation=apply_exif_orientation,
+            background=background,
+            high_bit_depth=high_bit_depth,
         )
         chw = decoded.to_array(ChannelOrder.RGB).transpose(2, 0, 1)
         return cls(
