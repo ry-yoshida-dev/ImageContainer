@@ -9,12 +9,12 @@ from typing import TextIO
 
 from PIL import Image
 
-from ..containers.array import ArrayImageContainer
-from ..containers.pil import PILImageContainer
-from ..extention import Extention
-from ..format import ImageFormat
-from ..high_bit_depth import HighBitDepth
-from .skipped_file import SkippedImageFile
+from .containers.array import ArrayImageContainer
+from .containers.pil import PILImageContainer
+from .extention import Extention
+from .format import ImageFormat
+from .high_bit_depth import HighBitDepth
+from .utils.skipped_image_file import SkippedImageFile
 
 SupportedContainer = ArrayImageContainer | PILImageContainer
 

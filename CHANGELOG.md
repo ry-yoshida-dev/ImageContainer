@@ -9,8 +9,8 @@ the API.
 
 ### Changed
 
-- `SkippedImageFile` is in `image_container.iterator`, beside the `ImageIterator` that records it, instead of a module
-  of its own at the root. Names imported from `image_container` and `image_container.iterator` are unchanged.
+- `SkippedImageFile` is in `utils/` instead of the package root. `from image_container import SkippedImageFile` is
+  unchanged.
 
 ## [0.4.0] - 2026-12-27
 
