@@ -11,7 +11,7 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 | [types.py](./types.py) | Defines NumPy array type aliases: `UInt8Image` for uint8 pixel buffers, `ImageArray` for general processing arrays, `ImageSizes` for (width, height) rows, and `BinaryArray` for masks. |
 | [ch_order.py](./ch_order.py) | Defines channel-order enums such as RGB and BGR. |
 | [format.py](./format.py) | Defines the image-format enum used across the package. |
-| [extention.py](./extention.py) | Defines supported file-extension enums and their suffixes for path collection. |
+| [extension.py](./extension.py) | Defines supported file-extension enums and their suffixes for path collection. |
 | [high_bit_depth.py](./high_bit_depth.py) | `HighBitDepth`: how 16-bit and float images are brought down to 8 bits (raise, shift, stretch). |
 | [iterator.py](./iterator.py) | `ImageIterator`: lists image files from files and directories, and streams them as containers, skipping and recording unreadable files. |
 | [container.py](./container.py) | Defines the base container and the factory-style registration entry point. |

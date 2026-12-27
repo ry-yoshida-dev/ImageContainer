@@ -11,6 +11,13 @@ the API.
 
 - `SkippedImageFile` is in `utils/` instead of the package root. `from image_container import SkippedImageFile` is
   unchanged.
+- **Breaking:** the misspelled file-extension enum and its module are renamed. Members and values are unchanged.
+
+  | Before | After |
+  |---|---|
+  | `Extention` | `ImageExtension` |
+  | `image_container.extention` | `image_container.extension` |
+  | `image_container.iterator.ALL_EXTENTIONS` | `image_container.iterator.ALL_EXTENSIONS` |
 
 ## [0.4.0] - 2026-12-27
 

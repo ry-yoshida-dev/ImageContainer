@@ -9,8 +9,8 @@ from PIL import Image
 
 from image_container import (
     ArrayImageContainer,
-    Extention,
     HighBitDepth,
+    ImageExtension,
     ImageFormat,
     ImageIterator,
     PILImageContainer,
@@ -50,7 +50,7 @@ class TestFindPaths:
             "photo.heic",
         ]
         filtered = ImageIterator.find_paths(
-            [tree], extensions=[Extention.WEBP, Extention.HEIC]
+            [tree], extensions=[ImageExtension.WEBP, ImageExtension.HEIC]
         )
         assert [Path(path).name for path in filtered] == ["c.webp", "photo.heic"]
 
@@ -68,8 +68,8 @@ class TestFindPaths:
         with pytest.raises(FileNotFoundError, match="no images found"):
             _ = ImageIterator.find_paths([empty])
 
-    def test_extention_suffix(self) -> None:
-        assert Extention.HEIF.suffix == ".heif"
+    def test_extension_suffix(self) -> None:
+        assert ImageExtension.HEIF.suffix == ".heif"
 
 
 class TestStreaming:

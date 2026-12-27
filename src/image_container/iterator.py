@@ -11,14 +11,14 @@ from PIL import Image
 
 from .containers.array import ArrayImageContainer
 from .containers.pil import PILImageContainer
-from .extention import Extention
+from .extension import ImageExtension
 from .format import ImageFormat
 from .high_bit_depth import HighBitDepth
 from .utils.skipped_image_file import SkippedImageFile
 
 SupportedContainer = ArrayImageContainer | PILImageContainer
 
-ALL_EXTENTIONS: tuple[Extention, ...] = tuple(Extention)
+ALL_EXTENSIONS: tuple[ImageExtension, ...] = tuple(ImageExtension)
 """Every supported extension, the default filter of `ImageIterator.find_paths`."""
 
 
@@ -92,7 +92,7 @@ class ImageIterator:
         paths: Sequence[str | os.PathLike[str]],
         *,
         is_recursive: bool = True,
-        extensions: Collection[Extention] = ALL_EXTENTIONS,
+        extensions: Collection[ImageExtension] = ALL_EXTENSIONS,
     ) -> list[str]:
         """
         Expand files and directories into image file paths.
@@ -104,7 +104,7 @@ class ImageIterator:
             for files whose suffix (any case) is one of ``extensions``.
         is_recursive : bool
             Whether directories are searched with their sub-directories.
-        extensions : Collection[Extention]
+        extensions : Collection[ImageExtension]
             Extensions of the files taken from directories.
 
         Returns
@@ -187,7 +187,7 @@ class ImageIterator:
         target_dir = Path(dir_path)
         if not target_dir.is_dir():
             raise ValueError(f"Directory does not exist: {dir_path}")
-        suffixes = frozenset(extension.suffix for extension in ALL_EXTENTIONS)
+        suffixes = frozenset(extension.suffix for extension in ALL_EXTENSIONS)
         paths = cls._directory_images(target_dir, True, suffixes)
         if len(paths) == 0:
             raise ValueError(f"No image files found in directory: {dir_path}")

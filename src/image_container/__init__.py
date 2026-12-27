@@ -14,7 +14,7 @@ from .dct_image import (
     NonBlockedDctImage,
     ZigzagDctCoefficients,
 )
-from .extention import Extention
+from .extension import ImageExtension
 from .format import ImageFormat
 from .high_bit_depth import HighBitDepth
 from .image_batch import ImageBatch
@@ -36,7 +36,7 @@ __all__ = [
     "NonBlockedDctImage",
     "ZigzagDctCoefficients",
     "ChannelOrder",
-    "Extention",
+    "ImageExtension",
     "HighBitDepth",
     "ImageBatch",
     "ImageFormat",

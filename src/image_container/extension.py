@@ -1,9 +1,9 @@
 from enum import Enum
 
 
-class Extention(Enum):
+class ImageExtension(Enum):
     """
-    Extention of the image.
+    File extension of an image.
     """
 
     PNG = "png"
@@ -42,20 +42,20 @@ class Extention(Enum):
         """
         match self:
             case (
-                Extention.PNG
-                | Extention.TIFF
-                | Extention.TIF
-                | Extention.BMP
-                | Extention.GIF
+                ImageExtension.PNG
+                | ImageExtension.TIFF
+                | ImageExtension.TIF
+                | ImageExtension.BMP
+                | ImageExtension.GIF
             ):
                 return True
             case (
-                Extention.JPG
-                | Extention.JPEG
-                | Extention.HEIC
-                | Extention.HEIF
-                | Extention.WEBP
-                | Extention.AVIF
+                ImageExtension.JPG
+                | ImageExtension.JPEG
+                | ImageExtension.HEIC
+                | ImageExtension.HEIF
+                | ImageExtension.WEBP
+                | ImageExtension.AVIF
             ):
                 return False
 
@@ -71,19 +71,19 @@ class Extention(Enum):
         """
         match self:
             case (
-                Extention.PNG
-                | Extention.GIF
-                | Extention.HEIC
-                | Extention.HEIF
-                | Extention.WEBP
-                | Extention.AVIF
+                ImageExtension.PNG
+                | ImageExtension.GIF
+                | ImageExtension.HEIC
+                | ImageExtension.HEIF
+                | ImageExtension.WEBP
+                | ImageExtension.AVIF
             ):
                 return True
             case (
-                Extention.JPG
-                | Extention.JPEG
-                | Extention.TIFF
-                | Extention.TIF
-                | Extention.BMP
+                ImageExtension.JPG
+                | ImageExtension.JPEG
+                | ImageExtension.TIFF
+                | ImageExtension.TIF
+                | ImageExtension.BMP
             ):
                 return False
