@@ -5,6 +5,13 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## Unreleased
+
+### Changed
+
+- `SkippedImageFile` is in `image_container.iterator`, beside the `ImageIterator` that records it, instead of a module
+  of its own at the root. Names imported from `image_container` and `image_container.iterator` are unchanged.
+
 ## [0.4.0] - 2026-12-27
 
 ### Removed
