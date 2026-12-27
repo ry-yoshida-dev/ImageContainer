@@ -5,6 +5,23 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- `ImageSize`: the width and height of an image or video frame in pixels, checked to be positive.
+- `ImageIterator.check_distinct_stems(paths)` rejects image files whose outputs, named after their stems, would
+  overwrite each other.
+
+### Fixed
+
+- Palette images whose palette itself holds alpha, such as those of `Image.quantize` on an RGBA image, are composited
+  over the background; the colors under their transparent pixels showed.
+
+### Changed
+
+- Pillow 10.1 or newer is required.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

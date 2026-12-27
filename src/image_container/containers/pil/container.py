@@ -21,8 +21,6 @@ if TYPE_CHECKING:
 
 register_heif_opener()
 
-# Modes whose pixels carry their own alpha; any other mode may carry one transparent color in `info`.
-_ALPHA_MODES = frozenset({"RGBA", "LA", "PA", "RGBa", "La"})
 _OPAQUE = 255
 
 WHITE: tuple[int, int, int] = (255, 255, 255)
@@ -201,7 +199,7 @@ class PILImageContainer(
             )
         eight_bit = high_bit_depth.to_8_bit(image)
         rgb_mode = ChannelOrder.RGB.pil_mode
-        if eight_bit.mode in _ALPHA_MODES or "transparency" in eight_bit.info:
+        if eight_bit.has_transparency_data:
             rgba = eight_bit.convert("RGBA")
             backdrop = Image.new("RGBA", rgba.size, (*background, _OPAQUE))
             rgb = Image.alpha_composite(backdrop, rgba).convert(rgb_mode)

@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T23:53:06.326718Z"
+exclude-newer = "2026-12-20T00:47:31.395261Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -213,7 +213,7 @@ dev = [
 requires-dist = [
     { name = "numpy" },
     { name = "opencv-contrib-python" },
-    { name = "pillow" },
+    { name = "pillow", specifier = ">=10.1" },
     { name = "pillow-heif" },
     { name = "torch" },
 ]

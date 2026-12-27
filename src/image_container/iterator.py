@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -133,6 +133,30 @@ class ImageIterator:
                 f"no images found in {[os.fspath(path) for path in paths]}"
             )
         return image_paths
+
+    @staticmethod
+    def check_distinct_stems(paths: Sequence[str | os.PathLike[str]]) -> None:
+        """
+        Check that outputs named after the stem of each image would not overwrite each other.
+
+        Parameters
+        ----------
+        paths : Sequence[str | os.PathLike[str]]
+            Image files, such as those of :meth:`find_paths`, whose directories may differ.
+
+        Raises
+        ------
+        ValueError
+            If several files share a stem, such as ``a/1.jpg`` and ``b/1.png``.
+        """
+        stem_counts = Counter(Path(path).stem for path in paths)
+        repeated_stems = sorted(
+            stem for stem, count in stem_counts.items() if count > 1
+        )
+        if repeated_stems:
+            raise ValueError(
+                f"images would overwrite each other's output, sharing the names {repeated_stems}."
+            )
 
     @classmethod
     def from_dir(

@@ -18,6 +18,7 @@ from .extention import Extention
 from .format import ImageFormat
 from .high_bit_depth import HighBitDepth
 from .image_batch import ImageBatch
+from .image_size import ImageSize
 from .iterator import ImageIterator
 from .skipped_image_file import SkippedImageFile
 from .types import BinaryArray, ImageArray, ImageSizes, UInt8Image
@@ -42,6 +43,7 @@ __all__ = [
     "ImageFormat",
     "ImageInput",
     "ImageIterator",
+    "ImageSize",
     "SkippedImageFile",
     "ArrayImageContainer",
     "ImageContainerType",

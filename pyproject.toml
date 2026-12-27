@@ -19,7 +19,7 @@ classifiers = [
 dependencies = [
     "numpy",
     "opencv-contrib-python",
-    "pillow",
+    "pillow>=10.1",
     "pillow-heif",
     "torch", 
 ]

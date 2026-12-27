@@ -53,6 +53,12 @@ class TestTransparency:
         rgb = _rgb(PILImageContainer.from_pil(image, background=(0, 0, 0)))
         np.testing.assert_array_equal(rgb, [[[0, 0, 0], [0, 255, 0]]])
 
+    def test_alpha_of_the_palette_itself_is_composited(self) -> None:
+        image = Image.new("RGBA", (2, 1), (255, 0, 0, 0)).quantize()
+        assert "transparency" not in image.info
+        rgb = _rgb(PILImageContainer.from_pil(image))
+        np.testing.assert_array_equal(rgb, np.full((1, 2, 3), 255))
+
     def test_invalid_background_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="background"):
             _ = PILImageContainer.from_pil(

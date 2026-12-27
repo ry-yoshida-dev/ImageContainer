@@ -17,6 +17,7 @@ A unified container class that keeps PIL images, BGR/RGB arrays, and torch tenso
 | [skipped_image_file.py](./skipped_image_file.py) | `SkippedImageFile`: a file `ImageIterator` skipped, and why. |
 | [container.py](./container.py) | Defines the base container and the factory-style registration entry point. |
 | [containers/](./containers/README.md) | Contains concrete container implementations for each image format. |
+| [image_size.py](./image_size.py) | `ImageSize`: the width and height of an image or video frame. |
 | [image_batch.py](./image_batch.py) | `ImageBatch`: images of any sizes padded into one uint8 tensor on one device, with their true sizes on the host and the device. |
 | [binary_image/](./binary_image/README.md) | Provides binary-image helpers and the dedicated binary-image container. |
 | [dct_image/](./dct_image/README.md) | Provides NonBlockedDctImage, BlockedDctImage, and ZigzagDctCoefficients containers, IDCT restoration, and frequency-domain Laplacian. |

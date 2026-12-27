@@ -142,3 +142,12 @@ class TestStreaming:
             path = iterator.pending_paths.popleft()
             assert Path(path).exists()
         assert not iterator.pending_paths
+
+
+def test_distinct_stems_are_accepted() -> None:
+    ImageIterator.check_distinct_stems(["a/1.jpg", "a/2.jpg"])
+
+
+def test_repeated_stems_are_rejected() -> None:
+    with pytest.raises(ValueError, match=r"\['1'\]"):
+        ImageIterator.check_distinct_stems(["a/1.jpg", "b/1.png", "b/2.png"])
