@@ -5,6 +5,13 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [0.4.0] - Unreleased
+
+### Removed
+
+- **Breaking:** `ImageSize`, added in 0.3.0. It holds no pixels and is a package of its own: `from image_size import
+  ImageSize`, of [ImageSize](https://github.com/ry-yoshida-dev/ImageSize), with the same fields and `from_image`.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
