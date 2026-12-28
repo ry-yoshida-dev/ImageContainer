@@ -7,13 +7,16 @@ the API.
 
 ## [Unreleased]
 
-## [0.5.1] - 2026-12-29
-
 ### Fixed
 
 - The transparent level of a 16-bit grayscale PNG is composited over `background`, as that of an 8-bit one is. Its
   hidden color, often black, showed instead. `HighBitDepth.SHIFT` and `STRETCH` return a mode `LA` image from
   `to_8_bit` when the image has a transparent level, in place of dropping it.
+
+## [0.5.1] - 2026-12-29
+
+### Fixed
+
 - `ImageIterator.check_distinct_stems` rejects stems that differ only in case or Unicode normalization, such as `A.jpg`
   and `a.png`. Their outputs are one file on the default file systems of macOS and Windows, so one was lost.
 - `ImageIterator` with `is_unreadable_skipped` skips every file that fails to load. Damaged TIFF and WebP files, for which
