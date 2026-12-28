@@ -11,6 +11,9 @@ the API.
 
 - `ImageIterator.check_distinct_stems` rejects stems that differ only in case or Unicode normalization, such as `A.jpg`
   and `a.png`. Their outputs are one file on the default file systems of macOS and Windows, so one was lost.
+- `ImageIterator` with `is_unreadable_skipped` skips every file that fails to load. Damaged TIFF and WebP files, for which
+  Pillow raises `TypeError` or `SyntaxError`, ended the iteration.
+- `PILImageContainer.from_pil` takes images of mode `La`, gray with premultiplied alpha.
 
 ## [0.5.0] - 2026-12-28
 

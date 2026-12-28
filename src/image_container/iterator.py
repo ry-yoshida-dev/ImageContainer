@@ -8,8 +8,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
-from PIL import Image
-
 from .containers.array import ArrayImageContainer
 from .containers.pil import PILImageContainer
 from .extension import ImageExtension
@@ -224,9 +222,11 @@ class ImageIterator:
                 container = self._create_container(image_path)
             else:
                 # A broken file among thousands is expected input here, reported and skipped.
+                # Pillow's decoders raise any error on damaged files, such as TypeError or
+                # SyntaxError, not only the documented ones.
                 try:
                     container = self._create_container(image_path)
-                except (OSError, ValueError, Image.DecompressionBombError) as error:
+                except Exception as error:
                     self._skip(image_path, error)
                     continue
             self.pending_paths.append(image_path)
@@ -255,7 +255,9 @@ class ImageIterator:
         ]
 
     def _skip(self, image_path: str, error: Exception) -> None:
-        skipped = SkippedImageFile(path=image_path, reason=str(error))
+        skipped = SkippedImageFile(
+            path=image_path, reason=str(error) or type(error).__name__
+        )
         self.skipped.append(skipped)
         if self.warnings is not None:
             _ = self.warnings.write(f"skipping {skipped.path}: {skipped.reason}\n")

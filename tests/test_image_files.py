@@ -120,6 +120,29 @@ class TestStreaming:
         assert len(list(iterator)) == 1
         assert len(iterator.skipped) == 3
 
+    @pytest.mark.parametrize(
+        ("error", "reason"),
+        [(SyntaxError("bad tag"), "bad tag"), (TypeError(), "TypeError")],
+    )
+    def test_any_error_of_a_decoder_is_skipped(
+        self,
+        tree: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        error: Exception,
+        reason: str,
+    ) -> None:
+        def fail(*_args: object, **_kwargs: object) -> Image.Image:
+            raise error
+
+        iterator = ImageIterator(
+            image_format=ImageFormat.PIL,
+            paths=[str(tree / "b.png")],
+            is_unreadable_skipped=True,
+        )
+        monkeypatch.setattr(Image, "open", fail)
+        assert list(iterator) == []
+        assert [skipped.reason for skipped in iterator.skipped] == [reason]
+
     def test_unreadable_files_raise_by_default(self, tree: Path) -> None:
         broken = tree / "broken.png"
         _ = broken.write_bytes(b"not a png")
