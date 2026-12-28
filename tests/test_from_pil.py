@@ -45,6 +45,14 @@ class TestTransparency:
         rgb = _rgb(PILImageContainer.from_pil(image, background=(10, 20, 30)))
         np.testing.assert_array_equal(rgb, np.full((2, 2, 3), (10, 20, 30)))
 
+    @pytest.mark.parametrize("mode", ["La", "RGBa"])
+    def test_premultiplied_alpha_is_composited(self, mode: str) -> None:
+        straight = Image.new("LA", (2, 2), (200, 128))
+        if mode == "RGBa":
+            straight = straight.convert("RGBA")
+        rgb = _rgb(PILImageContainer.from_pil(straight.convert(mode)))
+        np.testing.assert_allclose(rgb, np.full((2, 2, 3), 227), atol=1)
+
     def test_transparent_palette_entry_is_composited(self) -> None:
         image = Image.new("P", (2, 1), 0)
         image.putpalette([255, 0, 0, 0, 255, 0])

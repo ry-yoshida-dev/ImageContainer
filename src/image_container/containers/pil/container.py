@@ -198,6 +198,9 @@ class PILImageContainer(
                 f"background must be three integers in [0, 255]. got {background}"
             )
         eight_bit = high_bit_depth.to_8_bit(image)
+        if eight_bit.mode == "La":
+            # Pillow converts premultiplied gray to nothing but LA.
+            eight_bit = eight_bit.convert("LA")
         rgb_mode = ChannelOrder.RGB.pil_mode
         if eight_bit.has_transparency_data:
             rgba = eight_bit.convert("RGBA")
