@@ -133,6 +133,35 @@ class TestHighBitDepth:
                 str(path), high_bit_depth=HighBitDepth.RAISE
             )
 
+    @pytest.mark.parametrize("policy", [HighBitDepth.SHIFT, HighBitDepth.STRETCH])
+    @pytest.mark.parametrize(
+        ("transparent_level", "expected"),
+        [(0, [255, 64, 64, 255]), (16384, [0, 255, 64, 255])],
+    )
+    def test_only_the_transparent_level_is_composited(
+        self,
+        tmp_path: Path,
+        policy: HighBitDepth,
+        transparent_level: int,
+        expected: list[int],
+    ) -> None:
+        path = tmp_path / "transparent_gray16.png"
+        # 16384 and 16385 share their top 8 bits.
+        levels = np.array([[0, 16384, 16385, 65535]], dtype=np.uint16)
+        Image.fromarray(levels).save(path, transparency=transparent_level)
+        rgb = _rgb(PILImageContainer.from_path(str(path), high_bit_depth=policy))
+        assert rgb[0, :, 0].tolist() == expected
+
+    @pytest.mark.parametrize("mode", ["I;16", "I", "F"])
+    def test_transparent_level_becomes_an_alpha_channel(self, mode: str) -> None:
+        image = Image.fromarray(np.array([[0, 65535]], dtype=np.uint16)).convert(mode)
+        assert HighBitDepth.SHIFT.to_8_bit(image).mode == "L"
+        image.info["transparency"] = 0
+        eight_bit = HighBitDepth.SHIFT.to_8_bit(image)
+        assert eight_bit.mode == "LA"
+        assert eight_bit.info == {}
+        assert np.asarray(eight_bit).tolist() == [[[0, 0], [255, 255]]]
+
     def test_from_path_composites_alpha(self, tmp_path: Path) -> None:
         path = tmp_path / "transparent.png"
         Image.new("RGBA", (2, 2), (255, 0, 0, 0)).save(path)
