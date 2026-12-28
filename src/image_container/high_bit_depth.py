@@ -5,13 +5,15 @@ from enum import Enum
 import numpy as np
 from PIL import Image
 
-from .types import ImageArray, UInt8Image
+from .types import BinaryArray, ImageArray, UInt8Image
 
 # Modes Pillow opens images wider than 8 bits per sample as; `Image.convert` would clip them at 255.
 _WIDE_INTEGER_MODES = frozenset({"I", "I;16", "I;16B", "I;16L", "I;16N"})
 _FLOAT_MODE = "F"
 _MAX_16_BIT = 0xFFFF
 _MAX_8_BIT = 255.0
+_OPAQUE = 255
+_TRANSPARENCY_KEY = "transparency"
 
 
 class HighBitDepth(Enum):
@@ -56,6 +58,9 @@ class HighBitDepth(Enum):
         """
         Bring an image down to 8 bits per sample.
 
+        The level a file declares transparent (``info["transparency"]``) becomes an alpha channel, since other levels
+        may share its 8 bits.
+
         Parameters
         ----------
         image : Image.Image
@@ -64,7 +69,8 @@ class HighBitDepth(Enum):
         Returns
         -------
         Image.Image
-            ``image`` itself when it has at most 8 bits per sample, otherwise a new mode ``L`` image.
+            ``image`` itself when it has at most 8 bits per sample, otherwise a new image: mode ``LA``
+            when it has a transparent level, else mode ``L``.
 
         Raises
         ------
@@ -80,11 +86,18 @@ class HighBitDepth(Enum):
                     + f"HighBitDepth.SHIFT or HighBitDepth.STRETCH. got mode {image.mode}"
                 )
             case HighBitDepth.SHIFT:
-                return Image.fromarray(self._shifted(image))
+                eight_bit = Image.fromarray(self._shifted(image))
             case HighBitDepth.STRETCH:
-                return Image.fromarray(
+                eight_bit = Image.fromarray(
                     self._stretched(np.asarray(image, dtype=np.float64))
                 )
+        transparent_level: object = image.info.get(_TRANSPARENCY_KEY)
+        if isinstance(transparent_level, int):
+            levels: ImageArray = np.asarray(image)
+            is_hidden: BinaryArray = np.isin(levels, transparent_level)
+            alpha: UInt8Image = np.where(is_hidden, 0, _OPAQUE).astype(np.uint8)
+            eight_bit.putalpha(Image.fromarray(alpha))
+        return eight_bit
 
     @staticmethod
     def _shifted(image: Image.Image) -> UInt8Image:

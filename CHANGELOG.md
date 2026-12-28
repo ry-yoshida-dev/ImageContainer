@@ -7,6 +7,12 @@ the API.
 
 ## [Unreleased]
 
+### Fixed
+
+- The transparent level of a 16-bit grayscale PNG is composited over `background`, as that of an 8-bit one is. Its
+  hidden color, often black, showed instead. `HighBitDepth.SHIFT` and `STRETCH` return a mode `LA` image from
+  `to_8_bit` when the image has a transparent level, in place of dropping it.
+
 ## [0.5.1] - 2026-12-29
 
 ### Fixed
