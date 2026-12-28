@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-29
+
 ### Fixed
 
 - `ImageIterator.check_distinct_stems` rejects stems that differ only in case or Unicode normalization, such as `A.jpg`
