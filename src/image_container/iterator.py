@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import unicodedata
 from collections import Counter, deque
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass, field
@@ -139,6 +140,9 @@ class ImageIterator:
         """
         Check that outputs named after the stem of each image would not overwrite each other.
 
+        Stems differing only in case or Unicode normalization count as one on every system, since the default file
+        systems of macOS and Windows take, for example, ``A.json`` and ``a.json`` for the same file.
+
         Parameters
         ----------
         paths : Sequence[str | os.PathLike[str]]
@@ -147,11 +151,13 @@ class ImageIterator:
         Raises
         ------
         ValueError
-            If several files share a stem, such as ``a/1.jpg`` and ``b/1.png``.
+            If several files share a stem, such as ``a/1.jpg`` and ``b/1.png``, or ``A.jpg`` and ``a.png``.
         """
-        stem_counts = Counter(Path(path).stem for path in paths)
+        stems = [Path(path).stem for path in paths]
+        keys = [unicodedata.normalize("NFC", stem).casefold() for stem in stems]
+        key_counts = Counter(keys)
         repeated_stems = sorted(
-            stem for stem, count in stem_counts.items() if count > 1
+            {stem for stem, key in zip(stems, keys, strict=True) if key_counts[key] > 1}
         )
         if repeated_stems:
             raise ValueError(

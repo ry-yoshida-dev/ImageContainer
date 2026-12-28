@@ -5,7 +5,14 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
-## Unreleased
+## [Unreleased]
+
+### Fixed
+
+- `ImageIterator.check_distinct_stems` rejects stems that differ only in case or Unicode normalization, such as `A.jpg`
+  and `a.png`. Their outputs are one file on the default file systems of macOS and Windows, so one was lost.
+
+## [0.5.0] - 2026-12-28
 
 ### Changed
 

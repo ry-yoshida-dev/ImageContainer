@@ -151,3 +151,11 @@ def test_distinct_stems_are_accepted() -> None:
 def test_repeated_stems_are_rejected() -> None:
     with pytest.raises(ValueError, match=r"\['1'\]"):
         ImageIterator.check_distinct_stems(["a/1.jpg", "b/1.png", "b/2.png"])
+
+
+@pytest.mark.parametrize(
+    "paths", [["A.jpg", "a.png"], ["caf\u00e9.jpg", "cafe\u0301.png"]]
+)
+def test_stems_of_one_file_on_macos_are_rejected(paths: list[str]) -> None:
+    with pytest.raises(ValueError, match="overwrite each other"):
+        ImageIterator.check_distinct_stems([*paths, "b.png"])
