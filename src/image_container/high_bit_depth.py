@@ -5,7 +5,7 @@ from enum import Enum
 import numpy as np
 from PIL import Image
 
-from .types import ImageArray, UInt8Image
+from .types import BinaryArray, ImageArray, UInt8Image
 
 # Modes Pillow opens images wider than 8 bits per sample as; `Image.convert` would clip them at 255.
 _WIDE_INTEGER_MODES = frozenset({"I", "I;16", "I;16B", "I;16L", "I;16N"})
@@ -94,9 +94,8 @@ class HighBitDepth(Enum):
         transparent_level: object = image.info.get(_TRANSPARENCY_KEY)
         if isinstance(transparent_level, int):
             levels: ImageArray = np.asarray(image)
-            alpha: UInt8Image = np.where(
-                levels == transparent_level, 0, _OPAQUE
-            ).astype(np.uint8)
+            is_hidden: BinaryArray = np.isin(levels, transparent_level)
+            alpha: UInt8Image = np.where(is_hidden, 0, _OPAQUE).astype(np.uint8)
             eight_bit.putalpha(Image.fromarray(alpha))
         return eight_bit
 
