@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-29
+
 ### Fixed
 
 - The transparent level of a 16-bit grayscale PNG is composited over `background`, as that of an 8-bit one is. Its
