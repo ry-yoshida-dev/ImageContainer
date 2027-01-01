@@ -39,7 +39,7 @@ class PILImageContainer(
     Attributes
     ----------
     value: Image.Image
-        The PIL image.
+        The PIL image. In mode HSV or LAB it holds the values of Pillow.
     channel_order: ChannelOrder
         The channel order of the image.
     """

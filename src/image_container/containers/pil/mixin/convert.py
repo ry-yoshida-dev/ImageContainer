@@ -26,7 +26,7 @@ class PILConvertMixin:
 
         Same visual gray as to_array(ChannelOrder.GRAY) after ndarray conversion.
         """
-        return self.value.convert(ChannelOrder.GRAY.pil_mode)
+        return self._without_lab().convert(ChannelOrder.GRAY.pil_mode)
 
     def to_3ch(self) -> Image.Image:
         """
@@ -55,12 +55,18 @@ class PILConvertMixin:
         return self.value.convert(ChannelOrder.RGB.pil_mode)
 
     def to_hsv_image(self) -> Image.Image:
-        """Pillow HSV image."""
-        return self.value.convert(ChannelOrder.HSV.pil_mode)
+        """Pillow HSV image, with the values of Pillow."""
+        return self._without_lab().convert(ChannelOrder.HSV.pil_mode)
 
     def to_lab_image(self) -> Image.Image:
-        """Pillow LAB image."""
+        """Pillow LAB image, with the values of Pillow."""
         return self.value.convert(ChannelOrder.LAB.pil_mode)
+
+    def _without_lab(self) -> Image.Image:
+        # Pillow converts LAB to nothing but RGB.
+        if self.channel_order == ChannelOrder.LAB:
+            return self.to_rgb_image()
+        return self.value
 
     def to_PIL(self) -> Image.Image:
         """
@@ -76,6 +82,10 @@ class PILConvertMixin:
         """
         Get the array image.
 
+        HSV and LAB arrays hold the values of OpenCV, also when the image holds those of
+        Pillow: every color crosses between the two through RGB, as described in
+        `ChannelOrder`.
+
         Returns
         -------
         UInt8Image: A new writable, C-contiguous array the caller owns.
@@ -85,19 +95,17 @@ class PILConvertMixin:
         ValueError:
             If the channel order is not supported.
         """
+        if ch_order == ChannelOrder.GRAY:
+            return np.array(self.to_gray(), dtype=np.uint8, order="C")
         # np.asarray of a PIL image is a read-only view of its bytes; np.array copies into a writable buffer.
+        rgb: UInt8Image = np.array(self.to_rgb_image(), dtype=np.uint8, order="C")
         match ch_order:
             case ChannelOrder.RGB:
-                return np.array(self.to_rgb_image(), dtype=np.uint8, order="C")
+                return rgb
             case ChannelOrder.BGR:
-                rgb: UInt8Image = np.asarray(self.to_rgb_image(), dtype=np.uint8)
                 return np.array(rgb[..., ::-1], dtype=np.uint8, order="C")
-            case ChannelOrder.GRAY:
-                return np.array(self.to_gray(), dtype=np.uint8, order="C")
-            case ChannelOrder.HSV:
-                return np.array(self.to_hsv_image(), dtype=np.uint8, order="C")
-            case ChannelOrder.LAB:
-                return np.array(self.to_lab_image(), dtype=np.uint8, order="C")
+            case ChannelOrder.HSV | ChannelOrder.LAB:
+                return ch_order.cv2_array_converter(ChannelOrder.RGB)(rgb)
 
     def to_binary(self, threshold: int | float) -> BinaryImage:
         """
@@ -121,18 +129,12 @@ class PILConvertMixin:
         if self.channel_order == output_order:
             return self.value.copy()
 
-        arr = self.to_array(output_order)
         match output_order:
-            case ChannelOrder.RGB:
-                return Image.fromarray(arr, mode=ChannelOrder.RGB.pil_mode)
-            case ChannelOrder.BGR:
-                return Image.fromarray(
-                    arr[..., ::-1],
-                    mode=ChannelOrder.RGB.pil_mode,
-                )
+            case ChannelOrder.RGB | ChannelOrder.BGR:
+                return self.to_rgb_image()
             case ChannelOrder.GRAY:
-                return Image.fromarray(arr, mode=ChannelOrder.GRAY.pil_mode)
+                return self.to_gray()
             case ChannelOrder.HSV:
-                return Image.fromarray(arr, mode=ChannelOrder.HSV.pil_mode)
+                return self.to_hsv_image()
             case ChannelOrder.LAB:
-                return Image.fromarray(arr, mode=ChannelOrder.LAB.pil_mode)
+                return self.to_lab_image()

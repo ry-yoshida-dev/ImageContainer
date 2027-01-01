@@ -44,6 +44,8 @@ class ArrayConvertMixin:
         """
         Get the PIL image.
 
+        LAB gives an image of mode LAB with the values of Pillow, HSV an RGB image.
+
         Returns
         -------
         Image.Image: The PIL image.
@@ -60,7 +62,8 @@ class ArrayConvertMixin:
                 bgr: UInt8Image = self.to_array(ChannelOrder.BGR)
                 return Image.fromarray(bgr[..., [2, 1, 0]], mode="RGB")
             case ChannelOrder.LAB:
-                return Image.fromarray(self.value, mode=ChannelOrder.LAB.pil_mode)
+                rgb: UInt8Image = self.to_array(ChannelOrder.RGB)
+                return Image.fromarray(rgb).convert(ChannelOrder.LAB.pil_mode)
             case ChannelOrder.RGB:
                 return Image.fromarray(self.value, mode="RGB")
 
