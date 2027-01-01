@@ -434,7 +434,7 @@ class TestFrequencies:
         assert blocked.low_pass_filter(5.0).value[2, 9] == 4.0
 
     def test_laplacian_scales_a_wave_by_its_squared_frequency(self) -> None:
-        wave = spectrum({(1, 2): 10.0})
+        wave = spectrum({(2, 1): 10.0})
         for image in (
             NonBlockedDctImage(value=wave),
             BlockedDctImage(value=wave, block_size=8, coefficient_count=64),
