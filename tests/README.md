@@ -16,6 +16,8 @@ Pytest suite for `image_container`.
 | [test_binary_image.py](./test_binary_image.py) | `BinaryImage` and connected components. |
 | [test_dct_image.py](./test_dct_image.py) | DCT coefficient containers. |
 | [test_ch_order.py](./test_ch_order.py) | `ChannelOrder`. |
+| [test_color_conversions.py](./test_color_conversions.py) | Known colors through every pair of channel orders, for array, tensor and PIL containers. |
+| [test_measurements.py](./test_measurements.py) | Statistics, histograms, gradients, equalization and hashes of small images with known answers. |
 | [test_format.py](./test_format.py) | `ImageFormat`. |
 | [test_extension.py](./test_extension.py) | File-extension enums. |
 | [test_iterator.py](./test_iterator.py) | `ImageIterator`. |

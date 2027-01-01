@@ -226,6 +226,27 @@ class TestImageBatch:
                 ChannelOrder.RGB,
             )
 
+    def test_images_of_one_pixel_are_allowed(self) -> None:
+        batch = ImageBatch(
+            torch.zeros((2, 3, 3, 4), dtype=torch.uint8),
+            np.array([[1, 3], [4, 1]], dtype=np.int64),
+            ChannelOrder.RGB,
+        )
+        assert batch.sizes.tolist() == [[1, 3], [4, 1]]
+
+    @pytest.mark.parametrize(
+        "pixels",
+        [
+            torch.zeros((3, 3, 4), dtype=torch.uint8),
+            torch.zeros((1, 1, 3, 4), dtype=torch.uint8),
+            torch.zeros((1, 3, 3, 4)),
+        ],
+        ids=["no-batch", "one-channel", "float"],
+    )
+    def test_rejects_other_pixels(self, pixels: torch.Tensor) -> None:
+        with pytest.raises(ValueError, match="pixels must be uint8"):
+            _ = ImageBatch(pixels, np.array([[4, 3]]), ChannelOrder.RGB)
+
     def test_rejects_gray(self) -> None:
         with pytest.raises(ValueError, match="three channels"):
             _ = ImageBatch.from_tensor(

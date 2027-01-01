@@ -394,3 +394,96 @@ class TestZigzagDctCoefficients:
                 block_size=8,
                 source_shape=source_shape,
             )
+
+
+def spectrum(entries: dict[tuple[int, int], float]) -> ImageArray:
+    """An 8 x 16 spectrum with the given (row, column) coefficients."""
+    value: ImageArray = np.zeros((8, 16), dtype=np.float32)
+    for position, coefficient in entries.items():
+        value[position] = coefficient
+    return value
+
+
+class TestFrequencies:
+    def test_geometry(self) -> None:
+        image = NonBlockedDctImage(value=spectrum({}))
+        assert image.shape == (8, 16)
+        assert (image.width, image.height) == image.size == (16, 8)
+
+    def test_coefficients_must_be_a_float32_matrix(self) -> None:
+        with pytest.raises(ValueError, match="2 dimensions"):
+            _ = NonBlockedDctImage(value=np.zeros(8, dtype=np.float32))
+        with pytest.raises(ValueError, match="float32"):
+            _ = NonBlockedDctImage(value=np.zeros((8, 8)))
+
+    def test_filters_split_at_the_squared_frequency(self) -> None:
+        # Squared frequencies of 0, 4, 5 and, in the second block, 4 + 1 of its own corner.
+        value = spectrum({(0, 0): 1, (0, 2): 2, (1, 2): 3, (2, 9): 4})
+        whole = NonBlockedDctImage(value=value)
+        blocked = BlockedDctImage(value=value, block_size=8, coefficient_count=64)
+        for image, high in (
+            (whole, {(1, 2): 3.0, (2, 9): 4.0}),
+            (blocked, {(1, 2): 3.0, (2, 9): 4.0}),
+        ):
+            kept_high = image.high_pass_filter(4.0).value
+            kept_low = image.low_pass_filter(4.0).value
+            np.testing.assert_array_equal(kept_high, spectrum(high))
+            np.testing.assert_array_equal(kept_low, value - kept_high)
+        # Only within its block does the last coefficient have a low frequency.
+        assert whole.low_pass_filter(5.0).value[2, 9] == 0.0
+        assert blocked.low_pass_filter(5.0).value[2, 9] == 4.0
+
+    def test_laplacian_scales_a_wave_by_its_squared_frequency(self) -> None:
+        wave = spectrum({(1, 2): 10.0})
+        for image in (
+            NonBlockedDctImage(value=wave),
+            BlockedDctImage(value=wave, block_size=8, coefficient_count=64),
+        ):
+            result = image.laplacian(is_uint8_output=False)
+            assert result.dtype == np.float32
+            np.testing.assert_allclose(
+                result, 5.0 * image.idct(is_uint8_cast_enabled=False), atol=1e-4
+            )
+
+    def test_laplacian_magnitudes_fill_eight_bits(self) -> None:
+        wave = NonBlockedDctImage(value=spectrum({(0, 1): 10.0}))
+        result = wave.laplacian()
+        assert result.dtype == np.uint8
+        # Half a cosine is strongest at both sides and weakest in the middle.
+        assert np.all(result[:, [0, -1]] >= 254)
+        assert np.all(np.equal(result[:, [7, 8]], 0))
+
+    def test_laplacian_of_a_constant_image_is_zero(self) -> None:
+        constant = NonBlockedDctImage(value=spectrum({(0, 0): 100.0}))
+        result = constant.laplacian()
+        assert result.dtype == np.uint8
+        assert not np.any(result)
+
+    def test_laplacian_is_cropped_to_the_source(self) -> None:
+        image = NonBlockedDctImage(value=spectrum({(1, 2): 10.0}), source_shape=(7, 15))
+        assert image.laplacian().shape == (7, 15)
+        assert image.low_pass_filter(9.0).source_shape == (7, 15)
+
+
+class TestLayoutValidation:
+    def test_blocks_must_fill_the_image(self) -> None:
+        transform = BlockDctTransform(block_size=8)
+        for shape, side in (((9, 8), "height"), ((8, 9), "width")):
+            with pytest.raises(ValueError, match=f"{side} 9 must be divisible"):
+                _ = transform.forward(np.zeros(shape, dtype=np.float32))
+            with pytest.raises(ValueError, match=f"{side} 9 must be divisible"):
+                _ = transform.frequency_radius_squared(*shape)
+        with pytest.raises(ValueError, match="2D array"):
+            _ = transform.inverse(np.zeros((1, 8, 8), dtype=np.float32))
+
+    def test_scan_rejects_other_shapes(self) -> None:
+        scan = ZigzagScan(block_size=4)
+        with pytest.raises(ValueError, match="block_size must be positive"):
+            _ = ZigzagScan(block_size=0)
+        with pytest.raises(ValueError, match="must have shape"):
+            _ = scan.scatter(np.zeros((1, 3), dtype=np.float32))
+        with pytest.raises(ValueError, match="2 dimensions"):
+            _ = scan.gather(np.zeros((1, 4, 4), dtype=np.float32), 1)
+        for shape in ((4, 5), (5, 4)):
+            with pytest.raises(ValueError, match="must be divisible"):
+                _ = scan.gather(np.zeros(shape, dtype=np.float32), 1)

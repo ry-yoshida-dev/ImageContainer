@@ -221,3 +221,63 @@ class TestArrayImageContainerIO:
         text = str(container)
         assert "ArrayImageContainer" in text
         assert "BGR" in text
+
+
+class TestArrayImageContainerRejections:
+    def test_dimensions_must_match_the_order(
+        self, bgr_array: np.ndarray, gray_array: np.ndarray
+    ) -> None:
+        with pytest.raises(ValueError, match="must have 3 dimensions"):
+            _ = ArrayImageContainer(value=gray_array, channel_order=ChannelOrder.HSV)
+        with pytest.raises(ValueError, match="must have 2 dimensions"):
+            _ = ArrayImageContainer(value=bgr_array, channel_order=ChannelOrder.GRAY)
+
+
+class TestArrayImageContainerFiles:
+    def test_saved_pixels_are_read_back(
+        self, bgr_array: np.ndarray, gray_array: np.ndarray, tmp_path: Path
+    ) -> None:
+        # The missing folder is created.
+        color_path = tmp_path / "new" / "color.png"
+        gray_path = tmp_path / "new" / "gray.png"
+        rgb = ArrayImageContainer(
+            value=bgr_array[..., ::-1], channel_order=ChannelOrder.RGB
+        )
+        gray = ArrayImageContainer(value=gray_array, channel_order=ChannelOrder.GRAY)
+        rgb.save(str(color_path))
+        gray.save(str(gray_path))
+        assert np.array_equal(
+            ArrayImageContainer.from_path(str(color_path)).value, bgr_array
+        )
+        written = cv2.imread(str(gray_path), cv2.IMREAD_UNCHANGED)
+        assert written is not None
+        assert np.array_equal(written, gray_array)
+
+    def test_saving_in_the_working_directory(
+        self, gray_array: np.ndarray, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        gray = ArrayImageContainer(value=gray_array, channel_order=ChannelOrder.GRAY)
+        gray.save("gray.png")
+        assert (tmp_path / "gray.png").is_file()
+
+    def test_unwritable_path_raises(
+        self, gray_array: np.ndarray, tmp_path: Path
+    ) -> None:
+        folder = tmp_path / "folder.png"
+        folder.mkdir()
+        gray = ArrayImageContainer(value=gray_array, channel_order=ChannelOrder.GRAY)
+        with pytest.raises(OSError, match="Failed to write"):
+            gray.save(str(folder))
+
+
+class TestArrayImageContainerDct:
+    def test_dct_methods_hold_the_gray_image(self, bgr_array: np.ndarray) -> None:
+        container = ArrayImageContainer(value=bgr_array, channel_order=ChannelOrder.BGR)
+        gray = container.to_gray().astype(np.int64)
+        for image in (container.non_blocked_dct(), container.blocked_dct(8)):
+            np.testing.assert_allclose(
+                image.idct(is_uint8_cast_enabled=False), gray, atol=1e-2
+            )
+            # The cast cuts the decimals off, so a value just below an integer loses one.
+            np.testing.assert_allclose(image.idct().astype(np.int64), gray, atol=1)
