@@ -152,3 +152,32 @@ class TestTensorImageContainerIO:
         )
         text = str(container)
         assert "TensorImageContainer" in text
+
+
+class TestTensorImageContainerFiles:
+    def test_saved_pixels_are_read_back(
+        self, bgr_tensor: torch.Tensor, gray_tensor: torch.Tensor, tmp_path: Path
+    ) -> None:
+        color_path = tmp_path / "new" / "color.png"
+        gray_path = tmp_path / "new" / "gray.png"
+        TensorImageContainer(value=bgr_tensor, channel_order=ChannelOrder.BGR).save(
+            str(color_path)
+        )
+        TensorImageContainer(value=gray_tensor, channel_order=ChannelOrder.GRAY).save(
+            str(gray_path)
+        )
+        color = TensorImageContainer.from_path(str(color_path))
+        gray = TensorImageContainer.from_path(str(gray_path))
+        assert torch.equal(color.value, bgr_tensor.flip(0))
+        assert torch.equal(gray.value, gray_tensor.expand(3, -1, -1))
+
+    def test_unwritable_path_raises(
+        self, gray_tensor: torch.Tensor, tmp_path: Path
+    ) -> None:
+        folder = tmp_path / "folder.png"
+        folder.mkdir()
+        container = TensorImageContainer(
+            value=gray_tensor, channel_order=ChannelOrder.GRAY
+        )
+        with pytest.raises(OSError, match="Failed to write"):
+            container.save(str(folder))

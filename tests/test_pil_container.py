@@ -90,6 +90,37 @@ class TestPILImageContainerConvert:
 
 
 class TestPILImageContainerCrop:
+    @pytest.mark.parametrize(
+        "crop_slice",
+        [
+            (slice(None), slice(None)),
+            (slice(1, 3), slice(2, 5)),
+            (slice(0, -1), slice(-2, None)),
+            (slice(-9, 2), slice(3, 99)),
+            (slice(0, 0), slice(0, 2)),
+            (slice(3, 1), slice(0, 2)),
+            (slice(50, 60), slice(0, 2)),
+            (slice(None), slice(6, 9)),
+            (slice(0, 4, 2), slice(1, None, 3)),
+            (slice(None, None, -1), slice(4, 1, -2)),
+        ],
+    )
+    @pytest.mark.parametrize("order", list(ChannelOrder))
+    def test_crop_selects_what_slicing_an_array_does(
+        self, crop_slice: tuple[slice, slice], order: ChannelOrder
+    ) -> None:
+        pixels = np.arange(4 * 6 * 3, dtype=np.uint8).reshape(4, 6, 3)
+        image = Image.fromarray(pixels).convert(order.pil_mode)
+        expected = np.asarray(image)[crop_slice]
+
+        container = PILImageContainer(value=image, channel_order=order)
+        cropped = container.crop(crop_slice)
+
+        assert cropped.channel_order is order
+        assert cropped.value.mode == image.mode
+        assert cropped.shape[:2] == expected.shape[:2]
+        assert np.array_equal(np.asarray(cropped.value), expected)
+
     def test_crop(self, rgb_pil_image: Image.Image) -> None:
         container = PILImageContainer(
             value=rgb_pil_image, channel_order=ChannelOrder.RGB

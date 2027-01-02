@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, cast, override
+from typing import TYPE_CHECKING, override
 
+import numpy as np
 from PIL import Image, ImageOps
 
 # pillow_heif annotates register_heif_opener(**kwargs) without a type for kwargs.
@@ -39,7 +40,7 @@ class PILImageContainer(
     Attributes
     ----------
     value: Image.Image
-        The PIL image.
+        The PIL image. In mode HSV or LAB it holds the values of Pillow.
     channel_order: ChannelOrder
         The channel order of the image.
     """
@@ -83,20 +84,26 @@ class PILImageContainer(
         crop_slice: tuple[slice, slice]
             The slice to crop the image(y_slice, x_slice).
             example: [100:200, 300:400]
+            Selects the pixels the same slices of an array do, also with negative
+            bounds, bounds past the border and steps.
 
         Returns
         -------
         PILImageContainer: The cropped image container.
         """
-        y_slice, x_slice = crop_slice
-        # slice bounds are typed Any; for an image crop they are int | None.
-        left = cast(int | None, x_slice.start) or 0
-        upper = cast(int | None, y_slice.start) or 0
-        right = cast(int | None, x_slice.stop) or self.value.width
-        lower = cast(int | None, y_slice.stop) or self.value.height
-
-        cropped_image = self.value.crop((left, upper, right, lower))
-        return PILImageContainer(value=cropped_image, channel_order=self.channel_order)
+        rows = range(self.height)[crop_slice[0]]
+        columns = range(self.width)[crop_slice[1]]
+        if not rows or not columns:
+            cropped = Image.new(self.value.mode, (len(columns), len(rows)))
+        elif rows.step == columns.step == 1:
+            cropped = self.value.crop(
+                (columns.start, rows.start, columns.stop, rows.stop)
+            )
+        else:
+            cropped = Image.fromarray(
+                np.asarray(self.value)[crop_slice], mode=self.value.mode
+            )
+        return PILImageContainer(value=cropped, channel_order=self.channel_order)
 
     @classmethod
     @override

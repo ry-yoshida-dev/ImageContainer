@@ -2,9 +2,11 @@
 
 ## Overview
 
-`image_container` provides a unified interface for image data held as NumPy arrays, PIL images, or torch tensors, with explicit channel order handling (RGB, BGR, GRAY). It also offers binary-image analysis, DCT coefficient images, batches of images of different sizes on one device, and image file listing and streaming.
+`image_container` provides a unified interface for image data held as NumPy arrays, PIL images, or torch tensors, with explicit channel order handling (RGB, BGR, GRAY, HSV, LAB). It also offers binary-image analysis, DCT coefficient images, batches of images of different sizes on one device, and image file listing and streaming.
 
 Any input normalizes to one channel order: `PILImageContainer.from_pil` turns a PIL image of any mode into RGB, compositing transparency over a background and bringing 16-bit and float images down to 8 bits by a `HighBitDepth` policy (`RAISE`, `SHIFT`, `STRETCH`); `from_input` does the same for any `ImageInput` (a PIL image or a container). Every `to_array` returns a new writable, C-contiguous array the caller owns, and array containers never change the flags of the caller's array.
+
+HSV and LAB arrays and tensors hold the values of OpenCV (hue 0 to 179, a\* and b\* plus 128), and so does every result of `to_array`; PIL images in these modes hold the values of Pillow (hue 0 to 255, a\* and b\* as signed bytes). Colors are converted wherever an image crosses between the two. See `ChannelOrder` for the full table.
 
 ## Installation
 

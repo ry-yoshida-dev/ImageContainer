@@ -32,7 +32,7 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
     Attributes
     ----------
     value: torch.Tensor
-        The tensor, shaped (C, H, W).
+        The tensor, shaped (C, H, W). HSV and LAB hold the values of OpenCV.
     channel_order: ChannelOrder
         The channel order of the image.
     """
@@ -186,6 +186,8 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
         """
         Get the PIL image(RGB ordered).
 
+        LAB gives an image of mode LAB with the values of Pillow instead.
+
         Returns
         -------
         Image.Image: The PIL image.
@@ -205,8 +207,8 @@ class TensorImageContainer(ImageContainer[torch.Tensor]):
                 bgr = self.to_array(ChannelOrder.BGR)
                 return Image.fromarray(bgr[..., ::-1], mode="RGB")
             case ChannelOrder.LAB:
-                hwc = self.value.permute(1, 2, 0).contiguous().cpu().numpy()
-                return Image.fromarray(hwc, mode=ChannelOrder.LAB.pil_mode)
+                rgb = self.to_array(ChannelOrder.RGB)
+                return Image.fromarray(rgb).convert(ChannelOrder.LAB.pil_mode)
 
     @override
     def to_array(self, ch_order: ChannelOrder = ChannelOrder.BGR) -> UInt8Image:

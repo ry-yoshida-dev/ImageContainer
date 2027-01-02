@@ -49,7 +49,7 @@ class ArrayImageContainer(
     Attributes
     ----------
     value: UInt8Image
-        A read-only view of the numpy array.
+        A read-only view of the numpy array. HSV and LAB hold the values of OpenCV.
     channel_order: ChannelOrder
         The channel order of the image.
     """

@@ -20,13 +20,25 @@ class ChannelOrder(Enum):
     BGR: BGR channel order.
     GRAY: Gray channel order.
     HSV: HSV color space.
-    LAB: CIELAB in OpenCV layout (L, a, b) as uint8; typically produced via
-        BGR2LAB / RGB2LAB.
+    LAB: CIELAB color space, channels (L, a, b).
 
     Notes
     -----
     pil_mode is the Pillow Image.mode used to hold pixels for this order.
     BGR has no distinct Pillow mode; triplets are stored as RGB.
+
+    8-bit HSV and LAB values mean different things to OpenCV and Pillow. NumPy arrays and
+    torch tensors, and every result of ``to_array``, hold the values of OpenCV; PIL images
+    hold those of Pillow:
+
+    ======= ============================ ===================================
+    Channel OpenCV                       Pillow, as np.asarray shows it
+    ======= ============================ ===================================
+    HSV H   0 to 179, 2 degrees a step   0 to 255, 255 steps a turn
+    LAB L   L* times 2.55                L* times 2.55
+    LAB a b a* and b* plus 128           a* and b* as signed bytes
+    LAB     White point D65              White point D50
+    ======= ============================ ===================================
     """
 
     RGB = "rgb"

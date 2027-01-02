@@ -148,6 +148,8 @@ class ImageContainer[T: (UInt8Image, Image.Image, torch.Tensor)](ABC):
         never sharing memory with the container, so it can be modified or handed to
         ``torch.from_numpy`` without a defensive copy.
 
+        HSV and LAB arrays hold the values of OpenCV, whatever the container holds.
+
         Returns
         -------
         UInt8Image: The array image, shape (H, W, 3) or (H, W) for gray.
